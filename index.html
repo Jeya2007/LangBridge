@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LangBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── 9.1 Custom properties, layout, typography, colour palette ── */
+    :root {
+      --saffron: #FF9933;
+      --green: #138808;
+      --white: #FFFFFF;
+      --bg: #FFF8F0;
+      --card-bg: #FFFFFF;
+      --text: #1a1a1a;
+      --text-muted: #666;
+      --border: #e8e0d5;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--saffron);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 2rem;
+    }
+
+    header h1 {
+      color: var(--white);
+      font-size: 1.5rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #search-bar {
+      flex-grow: 1;
+      max-width: 400px;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text);
+    }
+
+    #search-bar::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Nav */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 64px;
+      z-index: 99;
+    }
+
+    /* Category buttons */
+    .category-btn {
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      border: 1px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      color: var(--text);
+    }
+
+    .category-btn:hover {
+      background: var(--saffron);
+      color: var(--white);
+      border-color: var(--saffron);
+    }
+
+    .category-btn.active {
+      background: var(--saffron);
+      color: var(--white);
+      border-color: var(--saffron);
+      font-weight: 600;
+    }
+
+    /* Card grid */
+    #card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      #card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #card-grid {
+        padding: 1rem;
+      }
+    }
+
+    /* ── 9.2 Card entrance animation ── */
+    article {
+      position: relative;
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    article.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      article {
+        transition: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ── 9.3 Badges, quiz feedback, bookmark ── */
+
+    /* Card heading */
+    article h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+      padding-right: 2.5rem; /* room for bookmark button */
+    }
+
+    /* Bookmark button */
+    .bookmark-btn {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--saffron);
+      padding: 0;
+      line-height: 1;
+    }
+
+    .bookmark-btn:hover {
+      transform: scale(1.2);
+      transition: transform 0.15s;
+    }
+
+    /* Difficulty badges */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge--Beginner {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .badge--Intermediate {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .badge--Advanced {
+      background: #fce4ec;
+      color: #c62828;
+    }
+
+    /* Definition */
+    .definition {
+      color: var(--text);
+      margin: 0.75rem 0;
+      line-height: 1.6;
+    }
+
+    /* Tamil explanation */
+    .tamil-explanation {
+      font-family: 'Noto Sans Tamil', sans-serif;
+      color: var(--text);
+      background: #FFF3E0;
+      border-left: 3px solid var(--saffron);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.5rem 0;
+      line-height: 1.8;
+    }
+
+    .tamil-explanation::before {
+      content: "🗣 Tamil Explanation";
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--saffron);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+      font-family: sans-serif;
+    }
+
+    /* Tamil analogy */
+    .tamil-analogy {
+      font-family: 'Noto Sans Tamil', sans-serif;
+      color: var(--text-muted);
+      background: #F1F8E9;
+      border-left: 3px solid var(--green);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.5rem 0;
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    .tamil-analogy::before {
+      content: "🌿 Tamil Analogy";
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+      font-family: sans-serif;
+    }
+
+    /* Quiz section */
+    .quiz {
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    fieldset {
+      border: none;
+      padding: 0;
+      margin: 0.75rem 0;
+    }
+
+    legend {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .quiz-option {
+      display: inline-block;
+      margin: 0.25rem;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--white);
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--saffron);
+      background: #FFF3E0;
+    }
+
+    .quiz-option.correct {
+      background: #e8f5e9;
+      border-color: #2e7d32;
+      color: #2e7d32;
+      font-weight: 600;
+      cursor: default;
+    }
+
+    .quiz-option.incorrect {
+      background: #fce4ec;
+      border-color: #c62828;
+      color: #c62828;
+      cursor: default;
+    }
+
+    .quiz-option:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .quiz-score {
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 0.5rem;
+      font-size: 1rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      padding: 3rem;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LangBridge</h1>
+    <input type="search" id="search-bar" placeholder="Search terms..." aria-label="Search terms" />
+  </header>
+
+  <nav aria-label="Category filters">
+    <button class="category-btn active" data-category="All">All</button>
+    <button class="category-btn" data-category="Programming">Programming</button>
+    <button class="category-btn" data-category="Networking">Networking</button>
+    <button class="category-btn" data-category="AI/ML">AI/ML</button>
+    <button class="category-btn" data-category="Database">Database</button>
+    <button class="category-btn" data-category="Web Dev">Web Dev</button>
+    <button class="category-btn" id="bookmarks-tab" data-category="Bookmarks">Bookmarks</button>
+  </nav>
+
+  <main id="card-grid" aria-live="polite">
+    <!-- Term cards rendered here by JavaScript -->
+  </main>
+
+  <script type="module">
+    const terms = [
+      // ── Programming ──────────────────────────────────────────────────────────
+      {
+        id: "recursion",
+        name: "Recursion",
+        category: "Programming",
+        difficulty: "Intermediate",
+        definition: "Recursion is a technique where a function calls itself to solve a smaller version of the same problem. It continues until it reaches a base case that stops the self-calls.",
+        tamilExplanation: "ஒரு செயல்பாடு தன்னையே மீண்டும் மீண்டும் அழைத்துக்கொள்வதை recursion என்கிறோம். ஒரு நிறுத்த நிபந்தனை (base case) வரும்வரை இது தொடரும்.",
+        tamilAnalogy: "ஒரு கண்ணாடிக்கு எதிரே இன்னொரு கண்ணாடி வைத்தால் உள்ளே எத்தனை பிரதிபலிப்புகள் தெரியும் என்று பாருங்கள் — அதுபோல் ஒரு செயல்பாடு தன்னையே பார்த்துக்கொண்டே போகும்.",
+        quiz: [
+          {
+            question: "What stops a recursive function from running forever?",
+            options: ["A loop", "A base case", "A return type", "A parameter"],
+            correctIndex: 1
+          },
+          {
+            question: "Which of the following is a classic example of recursion?",
+            options: ["Sorting an array with a for-loop", "Calculating factorial using a function that calls itself", "Reading a file line by line", "Printing 'Hello' ten times"],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: "variable",
+        name: "Variable",
+        category: "Programming",
+        difficulty: "Beginner",
+        definition: "A variable is a named storage location in memory that holds a value which can change during program execution. It acts as a labelled container for data.",
+        tamilExplanation: "Variable என்பது ஒரு பெயரிடப்பட்ட கொள்கலன் போன்றது. நாம் அதில் எண்கள், வார்த்தைகள் போன்ற தரவுகளை சேமித்து வைக்கலாம்.",
+        tamilAnalogy: "வீட்டில் உள்ள டப்பாக்களை நினைத்துக்கொள்ளுங்கள் — ஒவ்வொரு டப்பாவிலும் ஒரு பெயர் ஒட்டி வைத்திருப்போம். 'அரிசி' டப்பாவில் அரிசி, 'உப்பு' டப்பாவில் உப்பு. Variable-ம் அப்படித்தான்.",
+        quiz: [
+          {
+            question: "What is a variable in programming?",
+            options: ["A fixed constant value", "A named storage location for data", "A type of loop", "A function definition"],
+            correctIndex: 1
+          },
+          {
+            question: "Which statement correctly declares a variable in JavaScript?",
+            options: ["variable x = 5", "let x = 5", "int x = 5", "declare x as 5"],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: "loop",
+        name: "Loop",
+        category: "Programming",
+        difficulty: "Beginner",
+        definition: "A loop is a control structure that repeats a block of code multiple times until a specified condition is met. Common types include for-loops, while-loops, and do-while loops.",
+        tamilExplanation: "Loop என்பது ஒரு குறிப்பிட்ட நிபந்தனை நிறைவேறும் வரை ஒரே code-ஐ மீண்டும் மீண்டும் இயக்கும் கட்டமைப்பு.",
+        tamilAnalogy: "பொங்கல் சமைக்கும்போது அரிசி வேகும் வரை கிளறிக்கொண்டே இருப்போம் — வேகும் வரை கிளறுவது loop போன்றது; வெந்தவுடன் நிறுத்துவது base condition.",
+        quiz: [
+          {
+            question: "What does a loop do in programming?",
+            options: ["Stores data", "Repeats a block of code", "Defines a function", "Connects to a database"],
+            correctIndex: 1
+          },
+          {
+            question: "Which loop always executes its body at least once?",
+            options: ["for loop", "while loop", "do-while loop", "foreach loop"],
+            correctIndex: 2
+          }
+        ]
+      },
+
+      // ── Networking ────────────────────────────────────────────────────────────
+      {
+        id: "tcp-ip",
+        name: "TCP/IP",
+        category: "Networking",
+        difficulty: "Intermediate",
+        definition: "TCP/IP is the foundational suite of communication protocols used to interconnect network devices on the internet. TCP ensures reliable, ordered delivery of data while IP handles addressing and routing.",
+        tamilExplanation: "TCP/IP என்பது இணையத்தில் தரவுகளை அனுப்பவும் பெறவும் பயன்படும் விதிமுறைகளின் தொகுப்பு. TCP தரவு சரியாக வருகிறதா என்று உறுதிப்படுத்தும்; IP எங்கு அனுப்ப வேண்டும் என்று வழிகாட்டும்.",
+        tamilAnalogy: "சென்னையிலிருந்து மதுரைக்கு கோரியர் அனுப்புவதை நினைத்துக்கொள்ளுங்கள். IP என்பது முகவரி எழுதுவது; TCP என்பது பொருள் சரியாக கையில் கிடைத்ததா என்று உறுதிப்படுத்துவது.",
+        quiz: [
+          {
+            question: "What does IP stand for in TCP/IP?",
+            options: ["Internal Protocol", "Internet Protocol", "Input Process", "Integrated Package"],
+            correctIndex: 1
+          },
+          {
+            question: "Which layer of TCP/IP is responsible for reliable data delivery?",
+            options: ["Network layer", "Application layer", "Transport layer (TCP)", "Physical layer"],
+            correctIndex: 2
+          }
+        ]
+      },
+      {
+        id: "http",
+        name: "HTTP",
+        category: "Networking",
+        difficulty: "Beginner",
+        definition: "HTTP (HyperText Transfer Protocol) is the protocol used for transferring web pages over the internet. It defines how messages are formatted and transmitted between web browsers and servers.",
+        tamilExplanation: "HTTP என்பது browser-க்கும் server-க்கும் இடையே web page-களை பரிமாறிக்கொள்ள பயன்படும் விதிமுறை. நாம் URL தட்டச்சு செய்யும்போது HTTP மூலம் தான் page வருகிறது.",
+        tamilAnalogy: "ஒரு உணவகத்தில் நாம் menu பார்த்து order செய்வது போல் — browser (நாம்) server-இடம் (சமையலறை) HTTP மூலம் கேட்கிறோம், server பதில் அனுப்புகிறது.",
+        quiz: [
+          {
+            question: "What does HTTP stand for?",
+            options: ["HyperText Transfer Protocol", "High Transfer Text Process", "Hyper Terminal Transfer Protocol", "Host Transfer Text Protocol"],
+            correctIndex: 0
+          },
+          {
+            question: "Which HTTP method is used to retrieve data from a server?",
+            options: ["POST", "DELETE", "GET", "PUT"],
+            correctIndex: 2
+          }
+        ]
+      },
+
+      // ── AI/ML ─────────────────────────────────────────────────────────────────
+      {
+        id: "machine-learning",
+        name: "Machine Learning",
+        category: "AI/ML",
+        difficulty: "Intermediate",
+        definition: "Machine learning is a branch of artificial intelligence where systems learn from data to improve their performance on tasks without being explicitly programmed. The model identifies patterns and makes decisions automatically.",
+        tamilExplanation: "Machine Learning என்பது கணினிக்கு நேரடியாக விதிகள் சொல்லாமல், தரவுகளிலிருந்து தானே கற்றுக்கொள்ளும் திறன். எவ்வளவு அதிகமான தரவு கொடுக்கிறோமோ, அவ்வளவு சிறப்பாக கற்கும்.",
+        tamilAnalogy: "ஒரு குழந்தை பல முறை தீ தொட்டு கை வெந்த பிறகு தீயை தொடாமல் இருக்கும் — அனுபவத்திலிருந்து கற்பது போல் Machine Learning-ம் தரவிலிருந்து கற்கிறது.",
+        quiz: [
+          {
+            question: "What is the key characteristic of machine learning?",
+            options: ["It follows only hard-coded rules", "It learns patterns from data automatically", "It requires manual updates for every new case", "It only works with images"],
+            correctIndex: 1
+          },
+          {
+            question: "Which of the following is a type of machine learning?",
+            options: ["Supervised learning", "Compiled learning", "Static learning", "Manual learning"],
+            correctIndex: 0
+          }
+        ]
+      },
+      {
+        id: "neural-network",
+        name: "Neural Network",
+        category: "AI/ML",
+        difficulty: "Advanced",
+        definition: "A neural network is a computational model inspired by the human brain, consisting of layers of interconnected nodes (neurons) that process information. It is the foundation of deep learning.",
+        tamilExplanation: "Neural Network என்பது மனித மூளையின் நரம்பு செல்களை (neurons) போல் வடிவமைக்கப்பட்ட கணினி அமைப்பு. பல அடுக்குகளில் உள்ள nodes ஒன்றோடொன்று இணைந்து தரவை செயலாக்கும்.",
+        tamilAnalogy: "ஒரு பெரிய அலுவலகத்தில் பல துறைகள் இருக்கும் — ஒவ்வொரு துறையும் தகவலை செயலாக்கி அடுத்த துறைக்கு அனுப்பும். Neural Network-ம் அப்படி பல அடுக்குகளில் தரவை செயலாக்கும்.",
+        quiz: [
+          {
+            question: "What is a neural network inspired by?",
+            options: ["Computer circuits", "The human brain", "Telephone networks", "Database tables"],
+            correctIndex: 1
+          },
+          {
+            question: "What is the basic unit of a neural network?",
+            options: ["Pixel", "Byte", "Neuron (node)", "Packet"],
+            correctIndex: 2
+          }
+        ]
+      },
+
+      // ── Database ──────────────────────────────────────────────────────────────
+      {
+        id: "sql",
+        name: "SQL",
+        category: "Database",
+        difficulty: "Beginner",
+        definition: "SQL (Structured Query Language) is a standard language used to create, read, update, and delete data in relational databases. It allows users to query and manipulate structured data using simple English-like commands.",
+        tamilExplanation: "SQL என்பது database-ல் உள்ள தரவுகளை கேட்கவும், சேர்க்கவும், மாற்றவும், நீக்கவும் பயன்படும் மொழி. SELECT, INSERT, UPDATE, DELETE போன்ற கட்டளைகள் மூலம் வேலை செய்யும்.",
+        tamilAnalogy: "நூலகத்தில் ஒரு குறிப்பிட்ட புத்தகம் கேட்பது போல் — 'தமிழ் இலக்கியம் பிரிவில் உள்ள அனைத்து புத்தகங்களையும் காட்டுங்கள்' என்று கேட்பது SQL query போன்றது.",
+        quiz: [
+          {
+            question: "What does SQL stand for?",
+            options: ["Simple Query Logic", "Structured Query Language", "System Query Layer", "Standard Queue List"],
+            correctIndex: 1
+          },
+          {
+            question: "Which SQL command is used to retrieve data from a table?",
+            options: ["INSERT", "UPDATE", "SELECT", "DELETE"],
+            correctIndex: 2
+          }
+        ]
+      },
+      {
+        id: "database-index",
+        name: "Database Index",
+        category: "Database",
+        difficulty: "Intermediate",
+        definition: "A database index is a data structure that improves the speed of data retrieval operations on a database table. It works like a book's index, allowing the database engine to find rows quickly without scanning the entire table.",
+        tamilExplanation: "Database Index என்பது ஒரு அட்டவணையில் தரவை வேகமாக தேட உதவும் கட்டமைப்பு. Index இல்லாமல் முழு அட்டவணையையும் தேட வேண்டும்; Index இருந்தால் நேரடியாக சென்று விடலாம்.",
+        tamilAnalogy: "ஒரு தமிழ் அகராதியில் 'வ' என்ற எழுத்தில் தொடங்கும் வார்த்தை தேட நேரடியாக 'வ' பகுதிக்கு செல்வோம் — முதல் பக்கத்திலிருந்து தேட மாட்டோம். Index-ம் அப்படித்தான் வேலை செய்கிறது.",
+        quiz: [
+          {
+            question: "What is the main purpose of a database index?",
+            options: ["To store backup data", "To speed up data retrieval", "To encrypt data", "To compress tables"],
+            correctIndex: 1
+          },
+          {
+            question: "What is a potential downside of adding too many indexes?",
+            options: ["Queries become slower", "INSERT and UPDATE operations slow down", "Data gets deleted", "Tables get merged"],
+            correctIndex: 1
+          }
+        ]
+      },
+
+      // ── Web Dev ───────────────────────────────────────────────────────────────
+      {
+        id: "api",
+        name: "API",
+        category: "Web Dev",
+        difficulty: "Intermediate",
+        definition: "An API (Application Programming Interface) is a set of rules and protocols that allows different software applications to communicate with each other. It defines how requests and responses should be structured.",
+        tamilExplanation: "API என்பது இரண்டு software-கள் ஒன்றோடொன்று பேசிக்கொள்ள பயன்படும் விதிமுறைகளின் தொகுப்பு. ஒரு app மற்றொரு app-இடம் தரவு கேட்கவும் பெறவும் API பயன்படுகிறது.",
+        tamilAnalogy: "உணவகத்தில் waiter போல் — நாம் (customer/app) waiter-இடம் (API) order கொடுக்கிறோம், waiter சமையலறைக்கு (server) சென்று உணவு (data) கொண்டு வருகிறார்.",
+        quiz: [
+          {
+            question: "What does API stand for?",
+            options: ["Application Programming Interface", "Automated Process Integration", "Advanced Protocol Input", "Application Process Index"],
+            correctIndex: 0
+          },
+          {
+            question: "What is the role of an API?",
+            options: ["To design user interfaces", "To allow different software systems to communicate", "To store data in a database", "To compile source code"],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: "css",
+        name: "CSS",
+        category: "Web Dev",
+        difficulty: "Beginner",
+        definition: "CSS (Cascading Style Sheets) is a stylesheet language used to describe the visual presentation of HTML documents. It controls layout, colours, fonts, spacing, and responsive design.",
+        tamilExplanation: "CSS என்பது web page-ஐ அழகாக காட்ட பயன்படும் மொழி. HTML கட்டமைப்பை உருவாக்கும்; CSS அதற்கு நிறம், அளவு, வடிவம் கொடுக்கும்.",
+        tamilAnalogy: "வீடு கட்டும்போது சிமெண்ட் கட்டமைப்பு HTML என்றால், சுண்ணாம்பு அடிப்பதும் வண்ணம் பூசுவதும் CSS போன்றது — வீட்டை அழகாக்குகிறது.",
+        quiz: [
+          {
+            question: "What does CSS stand for?",
+            options: ["Computer Style Sheets", "Cascading Style Sheets", "Creative Style System", "Coded Style Syntax"],
+            correctIndex: 1
+          },
+          {
+            question: "Which CSS property changes the text colour?",
+            options: ["font-color", "text-color", "color", "foreground"],
+            correctIndex: 2
+          }
+        ]
+      }
+    ];
+
+    // ── BookmarkStore ─────────────────────────────────────────────────────────
+    const BOOKMARKS_KEY = "langbridge_bookmarks";
+
+    function _loadBookmarks() {
+      try {
+        const raw = localStorage.getItem(BOOKMARKS_KEY);
+        if (raw === null) throw new Error("null");
+        return JSON.parse(raw);
+      } catch {
+        localStorage.setItem(BOOKMARKS_KEY, "[]");
+        return [];
+      }
+    }
+
+    const BookmarkStore = {
+      _ids: _loadBookmarks(),
+
+      getAll() {
+        return [...this._ids];
+      },
+
+      add(id) {
+        if (!this._ids.includes(id)) {
+          this._ids.push(id);
+          localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(this._ids));
+        }
+      },
+
+      remove(id) {
+        this._ids = this._ids.filter(x => x !== id);
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(this._ids));
+      },
+
+      has(id) {
+        return this._ids.includes(id);
+      },
+    };
+
+    // ── filterTerms ───────────────────────────────────────────────────────────
+    /**
+     * Pure function that filters a terms array based on search, category, and bookmark state.
+     * All active filters are applied as an intersection.
+     */
+    function filterTerms(terms, searchQuery, activeCategory, bookmarksViewActive, bookmarkedIds) {
+      let result = terms;
+
+      if (bookmarksViewActive) {
+        result = result.filter(t => bookmarkedIds.includes(t.id));
+      }
+
+      if (activeCategory !== "All") {
+        result = result.filter(t => t.category === activeCategory);
+      }
+
+      const query = searchQuery.trim();
+      if (query.length > 0) {
+        const lower = query.toLowerCase();
+        result = result.filter(t =>
+          t.name.toLowerCase().includes(lower) ||
+          t.definition.toLowerCase().includes(lower)
+        );
+      }
+
+      return result;
+    }
+
+    // ── Quiz state logic ──────────────────────────────────────────────────────
+    /**
+     * Returns the initial quiz state for a given term.
+     */
+    function initQuizState(termId) {
+      return { answers: [null, null], locked: [false, false] };
+    }
+
+    /**
+     * Records an answer for a quiz question, returning a new state object.
+     * If the question is already locked, returns the state unchanged.
+     * Does not mutate the input.
+     */
+    function recordAnswer(quizState, termId, questionIndex, selectedIndex) {
+      const termState = quizState[termId] || initQuizState(termId);
+
+      if (termState.locked[questionIndex]) {
+        return quizState;
+      }
+
+      const newAnswers = [...termState.answers];
+      const newLocked = [...termState.locked];
+      newAnswers[questionIndex] = selectedIndex;
+      newLocked[questionIndex] = true;
+
+      return {
+        ...quizState,
+        [termId]: { answers: newAnswers, locked: newLocked },
+      };
+    }
+
+    /**
+     * Calculates the quiz score for a term.
+     * Returns "X / 2" where X is the number of correct answers.
+     * Returns null if either question is unanswered.
+     */
+    function calcQuizScore(quizState, termId, term) {
+      const termState = quizState[termId];
+      if (!termState) return null;
+
+      const { answers } = termState;
+      if (answers[0] === null || answers[1] === null) return null;
+
+      const score = answers.reduce((count, answer, i) =>
+        count + (answer === term.quiz[i].correctIndex ? 1 : 0), 0);
+
+      return `${score} / 2`;
+    }
+
+    // ── renderCard ────────────────────────────────────────────────────────────
+    /**
+     * Renders a term card as an HTML string.
+     *
+     * @param {Object} term - Term object
+     * @param {Object} quizState - Full quiz state map keyed by termId
+     * @param {boolean} isBookmarked - Whether this term is bookmarked
+     * @returns {string} HTML string for the card
+     */
+    function renderCard(term, quizState, isBookmarked) {
+      const { id, name, difficulty, definition, tamilExplanation, tamilAnalogy, quiz } = term;
+      const termState = quizState[id] || initQuizState(id);
+      const score = calcQuizScore(quizState, id, term);
+      const bookmarkIcon = isBookmarked ? "★" : "☆";
+
+      const quizSections = quiz.map((q, i) => {
+        const locked = termState.locked[i];
+        const buttons = q.options.map((opt, j) => {
+          let cls = "quiz-option";
+          if (locked) {
+            cls += j === q.correctIndex ? " correct" : " incorrect";
+          }
+          const disabledAttr = locked ? " disabled" : "";
+          return `<button class="${cls}" data-term-id="${id}" data-question="${i}" data-option="${j}"${disabledAttr}>${opt}</button>`;
+        }).join("");
+        return `<fieldset><legend>${q.question}</legend>${buttons}</fieldset>`;
+      }).join("");
+
+      const scoreLine = score !== null ? `<p class="quiz-score">Score: ${score}</p>` : "";
+
+      return `<article data-id="${id}">
+  <h2>${name}</h2>
+  <span class="badge badge--${difficulty}">${difficulty}</span>
+  <button class="bookmark-btn" aria-label="Bookmark ${name}" data-id="${id}">${bookmarkIcon}</button>
+  <p class="definition">${definition}</p>
+  <p class="tamil-explanation">${tamilExplanation || ""}</p>
+  <p class="tamil-analogy">${tamilAnalogy || ""}</p>
+  <section class="quiz">${quizSections}${scoreLine}</section>
+</article>`;
+    }
+
+    // ── 8.1 Application state and filterAndRender ─────────────────────────────
+    const appState = {
+      searchQuery: "",
+      activeCategory: "All",
+      bookmarksViewActive: false,
+      quizState: {},
+      bookmarks: new Set()
+    };
+
+    function filterAndRender() {
+      const filtered = filterTerms(
+        terms,
+        appState.searchQuery,
+        appState.activeCategory,
+        appState.bookmarksViewActive,
+        [...appState.bookmarks]
+      );
+
+      const grid = document.getElementById("card-grid");
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const msg = appState.bookmarksViewActive ? "No bookmarks yet" : "No results found";
+        grid.insertAdjacentHTML("beforeend", `<p class="empty-state">${msg}</p>`);
+        return;
+      }
+
+      const cards = filtered.map(term =>
+        renderCard(term, appState.quizState, appState.bookmarks.has(term.id))
+      );
+      grid.insertAdjacentHTML("beforeend", cards.join(""));
+
+      requestAnimationFrame(() => {
+        grid.querySelectorAll("article").forEach(article => article.classList.add("visible"));
+      });
+    }
+
+    // ── 8.2 Wire Search Bar ───────────────────────────────────────────────────
+    document.getElementById("search-bar").addEventListener("input", e => {
+      appState.searchQuery = e.target.value;
+      filterAndRender();
+    });
+
+    // ── 8.3 Wire Category Filter buttons ─────────────────────────────────────
+    document.querySelectorAll(".category-btn:not(#bookmarks-tab)").forEach(btn => {
+      btn.addEventListener("click", () => {
+        appState.activeCategory = btn.dataset.category;
+        appState.bookmarksViewActive = false;
+        document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        filterAndRender();
+      });
+    });
+
+    // ── 8.5 Wire quiz answer buttons (event delegation) ───────────────────────
+    document.getElementById("card-grid").addEventListener("click", e => {
+      if (e.target.matches(".quiz-option") && !e.target.disabled) {
+        const termId = e.target.dataset.termId;
+        const questionIndex = +e.target.dataset.question;
+        const selectedIndex = +e.target.dataset.option;
+
+        appState.quizState = recordAnswer(appState.quizState, termId, questionIndex, selectedIndex);
+
+        const term = terms.find(t => t.id === termId);
+        const oldArticle = document.querySelector(`article[data-id="${termId}"]`);
+        const tmp = document.createElement("div");
+        tmp.innerHTML = renderCard(term, appState.quizState, appState.bookmarks.has(termId));
+        const newArticle = tmp.firstElementChild;
+        oldArticle.replaceWith(newArticle);
+        requestAnimationFrame(() => newArticle.classList.add("visible"));
+      }
+
+      // ── 8.6 Wire bookmark toggle (event delegation) ───────────────────────
+      if (e.target.matches(".bookmark-btn")) {
+        const id = e.target.dataset.id;
+        if (BookmarkStore.has(id)) {
+          BookmarkStore.remove(id);
+          appState.bookmarks.delete(id);
+        } else {
+          BookmarkStore.add(id);
+          appState.bookmarks.add(id);
+        }
+
+        if (appState.bookmarksViewActive) {
+          // In bookmarks view, a removal may remove the card entirely
+          filterAndRender();
+        } else {
+          const term = terms.find(t => t.id === id);
+          const oldArticle = document.querySelector(`article[data-id="${id}"]`);
+          const tmp = document.createElement("div");
+          tmp.innerHTML = renderCard(term, appState.quizState, appState.bookmarks.has(id));
+          const newArticle = tmp.firstElementChild;
+          oldArticle.replaceWith(newArticle);
+          requestAnimationFrame(() => newArticle.classList.add("visible"));
+        }
+      }
+    });
+
+    // ── 8.7 Wire Bookmarks tab ────────────────────────────────────────────────
+    document.getElementById("bookmarks-tab").addEventListener("click", () => {
+      appState.bookmarksViewActive = true;
+      appState.activeCategory = "All";
+      document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("bookmarks-tab").classList.add("active");
+      filterAndRender();
+    });
+
+    // ── 8.8 Page load initialisation ─────────────────────────────────────────
+    appState.bookmarks = new Set(BookmarkStore.getAll());
+    filterAndRender();
+  </script>
+</body>
+</html>
